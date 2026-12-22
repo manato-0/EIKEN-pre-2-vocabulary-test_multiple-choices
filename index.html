@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#38bdf8">
+<title>英検準2級 でる順パス単 単語クイズ</title>
+<style>
+:root {
+  --blue-900: #0c4a6e;
+  --blue-700: #0369a1;
+  --blue-600: #0ea5e9;
+  --blue-500: #38bdf8;
+  --blue-200: #bae6fd;
+  --blue-100: #e0f2fe;
+  --blue-50:  #f0f9ff;
+  --on-sky: #082f49;
+  --ink: #0b2a40;
+  --muted: #4d6a80;
+  --line: #c4e3f5;
+  --bad: #c2410c;
+  --bad-bg: #fff1e8;
+  --radius: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  color: var(--ink);
+  background: var(--blue-50);
+  min-height: 100vh;
+  min-height: 100dvh;
+  line-height: 1.5;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
+
+.app { max-width: 720px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+
+/* ---------- header ---------- */
+.site-header {
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  color: var(--on-sky);
+  padding: calc(28px + env(safe-area-inset-top)) 16px 56px;
+}
+.site-header .inner { max-width: 720px; margin: 0 auto; }
+.site-header h1 { margin: 0 0 6px; font-size: clamp(1.4rem, 5vw, 1.9rem); letter-spacing: .02em; }
+.site-header p { margin: 0; opacity: .9; font-size: .95rem; }
+
+/* ---------- home ---------- */
+.home-body { margin-top: -32px; }
+.panel {
+  background: #fff; border-radius: var(--radius); padding: 20px;
+  box-shadow: 0 6px 20px rgba(14, 165, 233, .16);
+}
+.panel h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.panel .note { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+.range-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.range-btn {
+  min-height: 68px; padding: 12px 18px; text-align: left;
+  background: var(--blue-50); border: 2px solid var(--blue-200); border-radius: 14px;
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.range-btn .r { white-space: nowrap; font-size: 1.1rem; font-weight: 700; color: var(--blue-900); font-variant-numeric: tabular-nums; }
+.range-btn .s { font-size: .8rem; color: var(--muted); }
+.range-btn .s.done { color: var(--blue-700); font-weight: 600; }
+.range-btn:active { transform: scale(.97); background: var(--blue-100); border-color: var(--blue-500); }
+@media (hover: hover) { .range-btn:hover { background: var(--blue-100); border-color: var(--blue-500); } }
+
+/* ---------- quiz ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 0 10px; }
+.link-btn {
+  background: none; border: 0; color: var(--blue-700); font-weight: 600; padding: 10px 8px; margin: 0 -8px;
+  min-height: 44px; border-radius: 10px;
+}
+.link-btn[disabled] { visibility: hidden; }
+.counter { font-weight: 700; color: var(--blue-900); font-variant-numeric: tabular-nums; }
+.counter small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.progress { height: 8px; border-radius: 99px; background: var(--blue-100); overflow: hidden; }
+.progress > i { display: block; height: 100%; width: 0; background: var(--blue-600); border-radius: 99px; transition: width .25s ease; }
+
+.question-card {
+  margin: 20px 0 16px; padding: 28px 20px; text-align: center;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: var(--on-sky);
+  border-radius: 20px; box-shadow: 0 8px 22px rgba(14, 165, 233, .30);
+  min-height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.question-card .word { font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+
+.options { display: grid; gap: 12px; }
+.option {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  min-height: 68px; padding: 12px 16px; text-align: left;
+  background: #fff; border: 2px solid var(--blue-200); border-radius: 16px;
+  font-size: 1.1rem; font-weight: 600; line-height: 1.4;
+  box-shadow: 0 2px 0 var(--blue-200);
+  transition: background .12s, border-color .12s, transform .08s, box-shadow .08s;
+  touch-action: manipulation;
+}
+.option .num {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .95rem; font-weight: 700;
+  background: var(--blue-100); color: var(--blue-700);
+}
+.option .txt { flex: 1; overflow-wrap: anywhere; }
+.option:active { transform: translateY(2px); box-shadow: 0 0 0 var(--blue-200); background: var(--blue-100); border-color: var(--blue-500); }
+@media (hover: hover) { .option:hover { background: var(--blue-50); border-color: var(--blue-500); } }
+.option.selected { background: var(--blue-600); border-color: var(--blue-700); color: var(--on-sky); box-shadow: 0 2px 0 var(--blue-700); }
+.option.selected .num { background: #fff; color: var(--blue-700); }
+@media (hover: hover) { .option.selected:hover { background: var(--blue-600); } }
+
+.quiz-footer { margin-top: 20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 52px; }
+.primary-btn {
+  min-height: 56px; padding: 12px 24px; border: 0; border-radius: 14px; font-weight: 700; font-size: 1.05rem;
+  background: var(--blue-600); color: var(--on-sky); box-shadow: 0 3px 0 var(--blue-700);
+}
+.primary-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-700); }
+.secondary-btn {
+  min-height: 56px; padding: 12px 24px; border-radius: 14px; font-weight: 700; font-size: 1.05rem;
+  background: #fff; color: var(--blue-700); border: 2px solid var(--blue-500);
+}
+.secondary-btn:active { background: var(--blue-100); }
+.hint { color: var(--muted); font-size: .85rem; }
+
+/* ---------- result ---------- */
+.result-hero { text-align: center; padding: 28px 20px; margin-top: 16px; }
+.score-ring {
+  --p: 0;
+  width: 168px; height: 168px; margin: 0 auto 14px; border-radius: 50%;
+  background: conic-gradient(var(--blue-600) calc(var(--p) * 1%), var(--blue-100) 0);
+  display: grid; place-items: center;
+}
+.score-ring > div {
+  width: 134px; height: 134px; border-radius: 50%; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-ring .big { font-size: 2.4rem; font-weight: 800; color: var(--blue-700); line-height: 1; font-variant-numeric: tabular-nums; }
+.score-ring .of { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.result-msg { font-size: 1.1rem; font-weight: 700; margin: 4px 0 2px; }
+.result-sub { color: var(--muted); font-size: .9rem; margin: 0; }
+.result-actions { display: grid; gap: 12px; margin: 16px 0 24px; }
+
+.tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+.tab {
+  flex: 1; min-height: 46px; border-radius: 12px; border: 2px solid var(--blue-200); background: #fff;
+  font-weight: 700; color: var(--blue-700);
+}
+.tab[aria-selected="true"] { background: var(--blue-600); border-color: var(--blue-700); color: var(--on-sky); }
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.review-item {
+  background: #fff; border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px;
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: start;
+}
+.review-item.ok { border-left-color: var(--blue-500); }
+.review-item.ng { border-left-color: var(--bad); background: var(--bad-bg); }
+.review-item .mark { grid-row: span 3; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .9rem; color: #fff; margin-top: 2px; }
+.review-item.ok .mark { background: var(--blue-500); color: var(--on-sky); }
+.review-item.ng .mark { background: var(--bad); }
+.review-item .w { font-weight: 800; font-size: 1.1rem; overflow-wrap: anywhere; }
+.review-item .w small { font-weight: 500; color: var(--muted); font-size: .8rem; margin-left: 6px; }
+.review-item .a { font-size: .95rem; }
+.review-item .you { font-size: .85rem; color: var(--bad); }
+.empty { text-align: center; color: var(--muted); padding: 24px 0; }
+
+@media (hover: none) { #hint { display: none; } }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Home -->
+<section id="home">
+  <header class="site-header"><div class="inner">
+    <h1>英検準2級 でる順パス単 単語クイズ</h1>
+    <p>英語 → 日本語の4択　／　100問ごとに挑戦</p>
+  </div></header>
+  <main class="app home-body">
+    <div class="panel">
+      <h2>範囲を選んでください</h2>
+      <p class="note">正解は100問すべてに答えた後にまとめて表示されます。</p>
+      <div class="range-grid" id="rangeGrid"></div>
+    </div>
+  </main>
+</section>
+
+<!-- Quiz -->
+<section id="quiz" class="hidden">
+  <div class="app">
+    <div class="topbar">
+      <button class="link-btn" id="quitBtn">← 範囲選択</button>
+      <div class="counter" id="counter"></div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <div class="question-card" aria-live="polite">
+            <div class="word" id="qWord"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="quiz-footer">
+      <button class="link-btn" id="prevBtn">← 前の問題</button>
+      <span class="hint" id="hint">キーボードの 1〜4 でも回答できます</span>
+      <button class="primary-btn hidden" id="finishBtn">結果を見る</button>
+    </div>
+  </div>
+</section>
+
+<!-- Result -->
+<section id="result" class="hidden">
+  <header class="site-header"><div class="inner">
+    <h1 id="resTitle">結果</h1>
+    <p id="resRange"></p>
+  </div></header>
+  <main class="app home-body">
+    <div class="panel result-hero">
+      <div class="score-ring" id="ring"><div><span class="big" id="resScore"></span><span class="of" id="resOf"></span></div></div>
+      <p class="result-msg" id="resMsg"></p>
+      <p class="result-sub" id="resSub"></p>
+    </div>
+    <div class="result-actions">
+      <button class="primary-btn hidden" id="retryWrongBtn"></button>
+      <button class="secondary-btn" id="retryAllBtn">もう一度挑戦する</button>
+      <button class="secondary-btn" id="homeBtn">範囲選択にもどる</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabAll" aria-selected="true">すべて</button>
+      <button class="tab" role="tab" id="tabNg" aria-selected="false">不正解のみ</button>
+    </div>
+    <ul class="review-list" id="reviewList"></ul>
+  </main>
+</section>
+
+<script>
+/* [英単語, 日本語の意味] — 配列の添字 + 1 がパス単の No. */
+const WORDS = [["let","〜させる"],["decide","を決心する"],["train","を訓練する"],["travel","を旅行する"],["leave","を置き忘れる"],["park","を駐車する"],["order","を注文する"],["lose","を失う"],["move","を動かす"],["pay","を支払う"],["wait","待つ"],["change","を変える"],["check","を確かめる"],["build","を建てる"],["worry","心配する"],["plant","を植える"],["practice","を練習する"],["care","気にかける"],["describe","を描写する"],["cost","費用がかかる"],["turn","を曲げる"],["join","に加わる"],["grow","成長する"],["save","を救う"],["win","に勝つ"],["pick","を選ぶ"],["believe","を信じる"],["report","を報告する"],["forget","を忘れる"],["hurt","を傷つける"],["borrow","を借りる"],["surprise","を驚かせる"],["volunteer","ボランティアをする"],["carry","を運ぶ"],["set","を置く"],["invite","を招待する"],["happen","偶然起こる"],["choose","を選ぶ"],["guide","を案内する"],["arrive","到着する"],["offer","を提供する"],["remember","を覚えている"],["cancel","を中止する"],["repair","を修理する"],["excuse","言い訳"],["internet","インターネット"],["idea","考え"],["information","情報"],["honey","あなた"],["fire","火"],["vegetable","野菜"],["situation","状況"],["passage","一節"],["event","出来事"],["ma'am","奥様"],["avocado","アボカド"],["type","型"],["bakery","パン屋"],["future","将来"],["exercise","運動"],["bottle","ビン"],["sign","合図"],["service","サービス"],["garbage","生ゴミ"],["customer","顧客"],["business","職業"],["trouble","トラブル"],["tour","周遊旅行"],["race","競走"],["environment","環境"],["activity","活動"],["other","他の"],["different","違った"],["important","重要な"],["special","特別な"],["enough","十分な"],["expensive","高価な"],["difficult","困難な"],["few","ほとんど〜ない"],["another","別の"],["close","接近した"],["own","自分自身の"],["local","地元の"],["delicious","おいしい"],["foreign","外国の"],["however","しかしながら"],["even","〜でさえ"],["online","オンラインで"],["outside","屋外に"],["instead","その代わりに"],["far","遠くに"],["probably","たぶん"],["though","でも"],["actually","実際に"],["later","あとで"],["yet","もう／まだ"],["quickly","すぐに"],["inside","屋内に"],["anyway","とにかく"],["while","〜している間に"],["taste","〜の味がする"],["fix","を修理する"],["hold","を開催する"],["collect","を集める"],["paint","にペンキを塗る"],["copy","の写しをとる"],["guess","を推測する"],["create","を創造する"],["allow","〜が…するのを許す"],["return","帰る"],["suggest","を提案する"],["relax","くつろぐ"],["add","を加える"],["reserve","を予約する"],["design","をデザインする"],["follow","についていく"],["attract","の心をとらえる"],["pass","に合格する"],["miss","〜がいなくてさびしく思う"],["recommend","を推薦する"],["serve","を出す"],["rent","を借りる"],["wake","目を覚ます"],["bake","を焼く"],["prepare","を準備する"],["damage","に損傷を与える"],["bear","を我慢する"],["seem","〜のようだ"],["explain","を説明する"],["cause","を引き起こす"],["fill","を満たす"],["kill","を殺す"],["dress","服を着る"],["throw","を投げる"],["notice","に気づく"],["result","結果"],["front","最前部"],["recipe","調理法"],["area","地域"],["visitor","訪問者"],["clothes","衣服"],["plastic","プラスチック"],["chance","機会"],["sale","販売"],["skill","技術"],["presentation","発表"],["flight","定期航空便"],["wheel","車輪"],["product","製品"],["meal","食事"],["seed","種"],["land","陸地"],["medicine","薬"],["reservation","予約"],["space","宇宙"],["apartment","アパート"],["insect","虫"],["mall","ショッピングモール"],["smartphone","スマートフォン"],["grade","成績"],["police","警察"],["prize","賞"],["market","市場"],["fair","見本市"],["section","欄"],["price","価格"],["fact","事実"],["department","部"],["rule","規則"],["nature","自然"],["island","島"],["goods","商品"],["firefighter","消防隊員"],["person","人"],["husband","夫"],["item","品目"],["neighbor","隣人"],["orchestra","オーケストラ"],["gate","門"],["healthy","健康に良い"],["true","本当の"],["afraid","〜ではないかと心配して"],["dangerous","危険な"],["wild","野生の"],["safe","安全な"],["past","過去の"],["available","入手できる"],["successful","成功した"],["perfect","完全な"],["less","より少なく"],["easily","簡単に"],["else","その他に"],["abroad","海外で"],["recently","最近"],["nowadays","今日（こんにち）では"],["somewhere","どこかに"],["forward","先へ"],["although","〜だけれども"],["without","〜なしで"],["through","〜を通って"],["exchange","を交換する"],["drop","を落とす"],["climb","を登る"],["smell","〜のにおいがする"],["date","とデートする"],["introduce","を紹介する"],["recycle","を再生利用する"],["perform","を上演する"],["wish","を願う"],["marry","と結婚する"],["express","を表現する"],["hide","隠れる"],["protect","を保護する"],["receive","を受け取る"],["steal","を盗む"],["interview","と面接する"],["feed","〜に食べ物を与える"],["spread","広がる"],["deliver","を配達する"],["search","を探す"],["bite","を噛む"],["trade","を交換する"],["announce","を発表する"],["produce","を生産する"],["share","を共有する"],["draw","を描く"],["wood","木材"],["reason","理由"],["experience","経験"],["bill","請求書"],["discount","割引"],["form","用紙"],["owner","所有者"],["side","片側"],["community","地域社会"],["guest","客"],["performance","演技"],["tool","道具"],["century","1世紀"],["dessert","デザート"],["poem","詩"],["government","政府"],["novel","小説"],["professor","教授"],["project","計画"],["charity","慈善事業"],["million","100万"],["instrument","器具"],["mistake","間違い"],["earth","地球"],["address","住所"],["co-worker","同僚"],["cleaner","クリーニング店"],["match","試合"],["fan","ファン"],["grandparent","祖父／祖母"],["president","大統領"],["wallpaper","壁紙"],["health","健康なこと"],["Europe","ヨーロッパ"],["technology","科学技術"],["suit","スーツ"],["note","覚え書き"],["score","得点"],["gift","才能"],["rest","休み"],["view","眺め"],["crowd","群集"],["jazz","ジャズ"],["direction","方向"],["topic","話題"],["wallet","財布"],["piece","1片"],["package","小さな包み"],["teammate","チームメート"],["playground","遊び場"],["planet","惑星"],["salon","高級店"],["accident","事故"],["actor","俳優"],["traditional","伝統的な"],["Russian","ロシアの"],["human","人間の"],["cheap","安い"],["either","どちらか一方の"],["professional","プロの"],["similar","類似した"],["part-time","パートタイムの"],["whole","全体の"],["frozen","凍った"],["central","中心部の"],["loud","大きい"],["magic","奇術の"],["pretty","なかなか"],["certainly","確かに"],["finally","ついに"],["alone","1人で"],["therefore","それゆえに"],["lately","最近"],["might","もしかすると〜かもしれない"],["stand","を我慢する"],["reach","に到着する"],["promise","を約束する"],["film","を撮影する"],["fit","〜にサイズがぴったり合う"],["celebrate","を祝う"],["stretch","ストレッチをする"],["cover","を覆う"],["develop","を開発する"],["solve","を解決する"],["discover","を発見する"],["continue","を続ける"],["face","に直面する"],["shape","を形作る"],["print","を印刷する"],["lend","貸す"],["realize","を実現する"],["wonder","〜かなと思う"],["die","死ぬ"],["pull","を引く"],["push","を押す"],["shake","を振る"],["agree","賛成する"],["mean","を意味する"],["mind","を気にする"],["improve","を改良する"],["include","を含む"],["enter","に入る"],["communicate","意思を通じ合う"],["tourist","観光客"],["center","中心"],["attention","注目"],["couple","カップル"],["license","免許証"],["kid","子ども"],["desert","砂漠"],["invention","発明品"],["chemistry","化学"],["neighborhood","近所"],["officer","警官"],["moment","瞬間"],["rock","岩"],["cart","ショッピングカート"],["grass","芝生"],["traffic","交通量"],["staff","スタッフ"],["snake","ヘビ"],["grocery","食糧雑貨"],["fee","料金"],["clothing","衣服"],["training","訓練"],["yoga","ヨガ"],["truck","トラック"],["forest","森林地帯"],["flavor","味"],["weight","重さ"],["subway","地下鉄"],["discovery","発見"],["oven","オーブン"],["ID","身分証明書"],["beginner","初心者"],["cough","せき"],["firework","花火"],["flag","旗"],["housework","家事"],["ant","アリ"],["ground","地面"],["schedule","予定表"],["noise","騒音"],["storm","嵐"],["shelf","棚"],["elevator","エレベーター"],["Pacific","太平洋沿岸の"],["careful","注意深い"],["public","公共の"],["British","英国の"],["friendly","友好的な"],["native","生まれた土地の"],["excellent","優れた"],["nearby","近くの"],["huge","巨大な"],["main","主な"],["fresh","新鮮な"],["usual","いつもの"],["boring","退屈な"],["colorful","色彩豊かな"],["scary","恐ろしい"],["spicy","ピリッとした"],["nervous","緊張している"],["convenient","便利な"],["wide","幅が広い"],["elementary","初等教育の"],["once","1度"],["anymore","これ以上"],["almost","ほとんど"],["carefully","注意して"],["luckily","運よく"],["outdoors","屋外で"],["clearly","はっきりと"],["against","〜に反対して"],["connect","をつなぐ"],["suppose","〜することになっている"],["fail","失敗する"],["display","を展示する"],["compete","競争する"],["explore","を探検する"],["raise","を上げる"],["contact","〜と連絡をとる"],["attend","出席する"],["remove","を取り除く"],["complete","を達成する"],["gain","を得る"],["balance","バランスをとる"],["decorate","を飾る"],["gather","を集める"],["bother","〜に迷惑をかける"],["retire","引退する"],["hate","を憎む"],["hug","を抱きしめる"],["support","を支持する"],["touch","触れる"],["scare","を怯えさせる"],["hire","を雇う"],["expect","を予期する"],["publish","を出版する"],["attack","を攻撃する"],["measure","を測定する"],["discuss","議論する"],["examination","試験"],["research","調査"],["amount","量"],["announcement","発表"],["screen","画面"],["advice","助言"],["distance","距離"],["shopper","買い物客"],["director","監督"],["technique","技術"],["average","平均"],["gallery","美術館"],["convenience","便利"],["application","申し込み"],["state","国家"],["amusement","娯楽"],["sight","光景"],["matter","問題"],["sauce","ソース"],["bottom","底"],["corner","角"],["principal","校長"],["homestay","ホームステイ"],["jellyfish","クラゲ"],["percent","パーセント"],["lifestyle","ライフスタイル"],["career","職業"],["goal","目標"],["chef","シェフ"],["fashion","流行"],["relative","親戚"],["credit","信用"],["challenge","課題"],["luck","幸運"],["backyard","裏庭"],["emergency","緊急事態"],["favor","好意"],["Olympics","国際オリンピック大会"],["fever","熱"],["campus","構内"],["photographer","写真家"],["bar","棒"],["laundry","洗濯物"],["refrigerator","冷蔵庫"],["modern","現代の"],["common","共通の"],["extra","余分の"],["national","国民の"],["real","本当の"],["comfortable","快適な"],["possible","可能な"],["recent","最近の"],["least","最も少ない"],["normal","普通の"],["international","国際的な"],["asleep","眠って"],["active","活動的な"],["lonely","寂しい"],["regular","通常の"],["bright","明るい"],["correct","正しい"],["relaxing","くつろがせる"],["unfortunately","不幸にも"],["downtown","街の中心部へ"],["mostly","大部分は"],["nearly","ほとんど"],["heavily","激しく"],["anytime","いつでも"],["except","〜を除いては"],["behind","〜の後ろに"],["neither","どちらも〜ない"],["none","誰も〜ない"],["lay","を横たえる"],["block","を邪魔する"],["hunt","探し求める"],["grill","を焼く"],["count","を数える"],["guard","を守る"],["lift","を持ち上げる"],["hit","を打つ"],["pour","を注ぐ"],["confuse","を混同する"],["press","を押す"],["broadcast","を放送する"],["lie","うそをつく"],["review","を復習する"],["quit","をやめる"],["remind","思い出させる"],["separate","を分ける"],["wipe","をふく"],["rescue","を救助する"],["translate","を翻訳する"],["fight","戦う"],["invitation","招待"],["trash","ゴミ"],["success","成功"],["safety","安全"],["tradition","伝統"],["tournament","トーナメント"],["spot","小さな点"],["title","題名"],["science fiction","空想科学小説"],["weekday","平日"],["spider","クモ"],["sausage","ソーセージ"],["seafood","シーフード"],["boyfriend","男性の恋人"],["diver","ダイバー"],["trick","いたずら"],["memory","思い出"],["article","記事"],["membership","会員であること"],["factory","工場"],["coupon","クーポン"],["coach","コーチ"],["battery","電池"],["interest","興味"],["knee","膝"],["character","登場人物"],["detail","詳細"],["effort","努力"],["climate","気候"],["middle","真ん中"],["purpose","目的"],["danger","危険"],["knowledge","知識"],["brand","ブランド"],["importance","重要性"],["instruction","指示"],["network","ネットワーク"],["championship","選手権大会"],["closet","クローゼット"],["audience","観衆"],["cash","現金"],["photography","写真撮影"],["headphone","ヘッドフォン"],["journey","旅行"],["debate","討論"],["heater","暖房装置"],["dentist","歯科医"],["platform","プラットフォーム"],["flour","小麦粉"],["hero","英雄"],["lobster","ロブスター"],["makeup","化粧"],["nut","木の実"],["path","進路"],["several","いくつかの"],["valuable","貴重な"],["scared","怖がっている"],["ancient","古代の"],["electronic","電子の"],["elderly","年輩の"],["certain","確信して"],["harmful","有害な"],["electric","電気の"],["female","女性の"],["daily","日常の"],["cute","かわいい"],["helpful","助けになる"],["private","個人的な"],["basic","基本的な"],["Atlantic","大西洋の"],["male","男性の"],["advanced","進歩した"],["additional","追加の"],["especially","特に"],["nicely","上手に"],["indoors","屋内で"],["afterward","後で"],["deeply","深く"],["whenever","〜するときはいつでも"],["control","を制御する"],["belong","所属する"],["destroy","を破壊する"],["accept","を受け入れる"],["disappoint","を失望させる"],["greet","あいさつする"],["disturb","を妨害する"],["advise","忠告する"],["breathe","呼吸する"],["combine","を結びつける"],["crash","衝突する"],["earn","を稼ぐ"],["hang","をつるす"],["cheer","を励ます"],["escape","逃げる"],["waste","を浪費する"],["lead","を導く"],["replace","を取り替える"],["require","を必要とする"],["invent","を発明する"],["organize","を組織する"],["pack","を詰め込む"],["upset","を動転させる"],["respect","を尊敬する"],["select","を選ぶ"],["phrase","句"],["sense","感覚"],["stair","階段"],["scarf","スカーフ"],["risk","危険"],["teenager","ティーンエイジャー"],["strength","強さ"],["semester","学期"],["teamwork","チームワーク"],["secret","秘密"],["sunshine","日光"],["silence","沈黙"],["value","価値"],["employee","従業員"],["expert","専門家"],["energy","エネルギー"],["adult","大人"],["author","著者"],["athlete","運動選手"],["Egypt","エジプト"],["boss","上司"],["equipment","設備"],["advantage","利益"],["airline","航空会社"],["engine","エンジン"],["ability","能力"],["aisle","通路"],["entrance","入り口"],["conversation","会話"],["custom","慣習"],["button","ボタン"],["choice","選択"],["counter","カウンター"],["discussion","討論"],["adventure","冒険"],["anniversary","記念日"],["avenue","大通り"],["explorer","冒険家"],["essay","作文"],["fitness","フィットネス"],["aquarium","水族館"],["headache","頭痛"],["channel","チャンネル"],["harvest","収穫"],["bonus","ボーナス"],["electronics","電子工学"],["file","ファイル"],["herb","ハーブ"],["serious","重大な"],["wealthy","裕福な"],["terrible","恐ろしい"],["quiet","静かな"],["round","丸い"],["crowded","混雑した"],["amazing","驚くべき"],["double","2倍の"],["dental","歯の"],["classical","古典の"],["awake","目を覚まして"],["equal","平等な"],["alive","生きている"],["audio","音声の"],["brand-new","真新しい"],["Christian","キリスト教の"],["giant","巨大な"],["rather","かなり"],["twice","2回"],["quite","かなり"],["sometime","いつか"],["ahead","前方に"],["completely","完全に"],["exactly","正確に"],["forever","永久に"],["whatever","〜するものは何でも"],["whoever","〜する人は誰でも"],["trust","を信頼する"],["warn","〜に警告する"],["weigh","〜の重さがある"],["judge","を判断する"],["ring","鳴る"],["memorize","を暗記する"],["reply","返事をする"],["sail","航海する"],["wave","手を振る"],["imagine","を想像する"],["shoot","を撃つ"],["skip","を抜かす"],["spell","をつづる"],["swing","を揺らす"],["wrap","を包む"],["ignore","を無視する"],["paste","を貼りつける"],["knock","ノックする"],["encourage","を励ます"],["decrease","減少する"],["access","〜にアクセスする"],["avoid","を避ける"],["concern","〜に関係する"],["contain","を含む"],["manage","を経営する"],["approach","〜に接近する"],["beat","を負かす"],["depend","頼る"],["disappear","姿を消す"],["act","を演じる"],["castle","城"],["salmon","サケ"],["method","方法"],["site","ウェブサイト"],["tablet","タブレット"],["opinion","意見"],["instance","例"],["instructor","指導者"],["roll","ロールパン"],["scene","場面"],["style","様式"],["policy","政策"],["rush","突進"],["sample","試供品"],["partner","パートナー"],["keyboard","キーボード"],["tutor","家庭教師"],["position","位置"],["puzzle","パズル"],["nation","国家"],["scenery","風景"],["highway","幹線道路"],["lime","ライム"],["objection","反対"],["ketchup","ケチャップ"],["rainbow","虹"],["imagination","想像"],["puppy","子犬"],["row","列"],["horn","角"],["impression","印象"],["leather","革"],["lifeguard","監視員"],["palace","宮殿"],["photocopy","コピー"],["pole","棒"],["politician","政治家"],["residence","住居"],["spice","スパイス"],["total","合計"],["version","バージョン"],["nephew","おい"],["statue","像"],["soldier","兵士"],["patient","忍耐強い"],["various","さまざまな"],["laptop","ノートパソコンの"],["violent","乱暴な"],["noisy","騒々しい"],["personal","個人の"],["unique","独特の"],["tight","きつい"],["mixed","混じりあった"],["typical","典型的な"],["independent","自立した"],["nonsmoking","禁煙の"],["wooden","木製の"],["narrow","狭い"],["absent","欠席の"],["sincerely","心から"],["originally","最初は"],["suddenly","突然"],["poorly","下手に"],["straight","まっすぐに"],["upstairs","階上へ"],["hopefully","願わくば"],["physically","身体的に"],["anywhere","どこにも〜ない"],["beyond","〜を超えて"],["below","〜より下に"],["chat","おしゃべりする"],["advertise","を宣伝する"],["appreciate","を感謝する"],["exhibit","を展示する"],["arrange","を取り決める"],["freeze","凍る"],["download","をダウンロードする"],["handle","を扱う"],["apologize","謝る"],["cycle","自転車に乗る"],["dislike","を嫌う"],["exist","存在する"],["float","浮かぶ"],["flow","流れる"],["arrest","を逮捕する"],["bark","ほえる"],["dig","を掘る"],["divide","を分ける"],["flash","ぴかっと光る"],["babysit","子供を世話する"],["force","〜することを強いる"],["increase","増加する"],["reduce","を減らす"],["prevent","を防げる"],["lower","を下げる"],["rise","昇る"],["limit","を制限する"],["recognize","を認める"],["remain","〜のままである"],["promote","を促進する"],["request","を要請する"],["observe","を観察する"],["overcome","を克服する"],["astronaut","宇宙飛行士"],["disease","病気"],["chemical","化学製品"],["education","教育"],["biology","生物学"],["ballet","バレエ"],["generation","世代"],["blanket","毛布"],["gasoline","ガソリン"],["clinic","診療所"],["clerk","店員"],["engineer","エンジニア"],["boarding","搭乗"],["document","文書"],["emotion","感情"],["congratulation","祝いの言葉"],["ceremony","儀式"],["billion","10億"],["assistant","助手"],["habit","癖"],["fisherman","漁師"],["atmosphere","雰囲気"],["commercial","コマーシャル"],["designer","デザイナー"],["envelope","封筒"],["figure","図"],["beauty","美"],["branch","枝"],["diet","日常の食事"],["edge","ふち"],["enemy","敵"],["graduation","卒業"],["calculator","計算機"],["attitude","態度"],["disaster","災害"],["forecast","予報"],["furniture","家具"],["angle","角度"],["beetle","カブトムシ"],["bookshelf","本棚"],["comment","コメント"],["happiness","幸福"],["nationality","国籍"],["fat","太った"],["empty","空の"],["confident","自信のある"],["exact","正確な"],["dead","死んだ"],["curious","好奇心の強い"],["familiar","よく知られた"],["fantastic","素晴らしい"],["alike","似ている"],["calm","落ち着いた"],["delicate","繊細な"],["flat","平らな"],["following","次の"],["handsome","ハンサムな"],["balanced","バランスの取れた"],["brave","勇敢な"],["careless","不注意な"],["foolish","愚かな"],["freezing","凍てつくように寒い"],["gradually","徐々に"],["eventually","結局"],["besides","さらに"],["apart","〜から離れて"],["hardly","ほとんど〜ない"],["insist","強く主張する"],["refresh","〜の気分をさわやかにする"],["melt","溶ける"],["seek","を探す"],["slide","を滑らせる"],["knit","を編む"],["resemble","〜に似ている"],["suffer","苦しむ"],["surf","を見て回る"],["stick","くっつく"],["trap","を罠でとらえる"],["switch","を切り替える"],["specialize","専門とする"],["supply","を供給する"],["survive","生き残る"],["succeed","成功する"],["tear","を裂く"],["vote","投票する"],["lock","〜に鍵をかける"],["harm","を傷つける"],["award","を与える"],["consider","〜についてよく考える"],["release","を解放する"],["appear","出現する"],["researcher","調査員"],["metal","金属"],["manager","管理者"],["organization","組織"],["mystery","ミステリー"],["passenger","乗客"],["population","人口"],["image","イメージ"],["level","レベル"],["opportunity","機会"],["mayor","市長"],["quality","質"],["signal","信号"],["liquid","液体"],["majority","大多数"],["location","場所"],["pain","苦痛"],["reality","現実"],["rental","レンタル料"],["midnight","真夜中"],["influence","影響"],["restroom","トイレ"],["shelter","避難所"],["sheet","1枚"],["operation","手術"],["photograph","写真"],["printer","プリンター"],["rhythm","リズム"],["shrimp","小エビ"],["souvenir","記念品"],["receipt","レシート"],["lecture","講義"],["rank","ランク"],["horizon","地平線"],["purse","ハンドバッグ"],["harmony","調和"],["lawyer","弁護士"],["origin","起源"],["pause","休止"],["popularity","人気"],["praise","称賛"],["pride","プライド"],["reaction","反応"],["rumor","うわさ"],["shadow","影"],["smoker","喫煙者"],["laughter","笑い"],["miracle","奇跡"],["niece","めい"],["oyster","カキ"],["pace","ペース"],["penalty","罰"],["prayer","祈り"],["projector","プロジェクター"],["sketch","スケッチ"],["particular","特定の"],["necessary","必要な"],["natural","自然の"],["smart","頭の良い"],["negative","消極的な"],["ordinary","普通の"],["simple","簡単な"],["salty","塩気のある"],["polite","礼儀正しい"],["pure","純粋な"],["shy","恥ずかしがりの"],["honest","正直な"],["instant","即時の"],["mad","狂気の"],["hidden","隠された"],["roast","焼いた"],["immediately","直ちに"],["naturally","自然に"],["rarely","めったに〜しない"],["shortly","まもなく"],["seldom","めったに〜ない"],["argue","〜と主張する"],["concentrate","集中する"],["delay","を遅らせる"],["major","専攻する"],["achieve","を達成する"],["lack","欠けている"],["refer","言及する"],["burn","燃える"],["sink","沈む"],["consist","成る"],["spill","をこぼす"],["mention","〜に言及する"],["admit","を認める"],["blow","吹く"],["pretend","〜のふりをする"],["regret","を後悔する"],["treatment","治療"],["survey","調査"],["temple","寺"],["uniform","ユニフォーム"],["agency","代理店"],["temperature","気温"],["trend","流行"],["surface","表面"],["throat","のど"],["profit","利益"],["workplace","職場"],["symbol","シンボル"],["web","ウェブ"],["track","走路"],["task","仕事"],["spelling","つづり"],["summary","要約"],["thunderstorm","雷を伴う暴風雨"],["diamond","ダイヤモンド"],["manual","マニュアル"],["stomach","胃"],["theme","テーマ"],["thought","考え"],["victory","勝利"],["sword","剣"],["volume","音量"],["effect","影響"],["material","材料"],["statement","声明"],["coast","海岸"],["fear","恐れ"],["countryside","田舎"],["issue","発行"],["condition","状況"],["crime","犯罪"],["degree","度"],["sunlight","日光"],["capital","首都"],["behavior","行動"],["childhood","子供の頃"],["rate","割合"],["ancestor","祖先"],["earthquake","地震"],["freedom","自由"],["citizen","市民"],["entertainment","娯楽"],["frame","枠"],["fare","料金"],["fault","欠点"],["feature","特徴"],["honor","光栄"],["role","役"],["stressful","ストレスの原因となる"],["thin","薄い"],["worth","価値がある"],["tough","堅い"],["well-known","よく知られている"],["thick","太い"],["suitable","適した"],["square","正方形の"],["full-time","常勤の"],["unfriendly","不親切な"],["likely","〜しそうである"],["official","公式の"],["clear","はっきりとした"],["ill","病気で"],["unusual","異常な"],["specific","特定の"],["opposite","反対の"],["pleasant","快い"],["awful","ひどい"],["direct","直接の"],["raw","生の"],["totally","完全に"],["surprisingly","驚くほど"],["wrongly","間違って"],["further","さらに"],["indeed","実は"],["extremely","極端に"],["perhaps","もしかすると"],["unless","〜でない限り"],["unlike","〜らしくない"],["within","〜以内に"],["toward","〜の方へ"],["take care of 〜","〜を世話する"],["take care","気をつける"],["a few 〜","少数の〜"],["used to do","以前は〜であった"],["be used to doing","〜するのに慣れている"],["these days","このごろ"],["too 〜 to do","…するには〜すぎる"],["the way 〜","〜のやり方"],["because of 〜","〜の理由で"],["get 〜 to do","〜に…させる"],["help 〜 to do","〜に…するのを助ける"],["pick up 〜","〜を取りに行く"],["pay for","〜の費用を払う"],["such as 〜","〜のような"],["so 〜 that …","とても〜なので…"],["each other","お互い"],["at first","元は"],["do 〜 good","〜の役に立つ"],["thank 〜 for …","〜に…を感謝する"],["be worried about 〜","〜を心配する"],["in the past","昔は"],["live on 〜","〜を収入源として生活する"],["put out 〜","〜を消す"],["far away","遠くに"],["look like 〜","〜であるように見える"],["in fact","実際は"],["find out 〜","〜を見つけ出す"],["look up 〜","〜を調べる"],["clean up","すっかりきれいにする"],["take part in 〜","〜に参加する"],["keep on doing","〜し続ける"],["put on 〜","〜を着用する"],["get married to 〜","〜と結婚する"],["be afraid of 〜","〜を恐れる"],["have time to do","〜する時間を持つ"],["have enough 〜 to do","…するのに十分な〜を持っている"],["work for 〜","〜で働く"],["work on 〜","〜に取り組む"],["pick 〜 up","〜を車で迎えに行く"],["the first time 〜","初めて〜するとき"],["right away","直ちに"],["in order to","〜するために"],["on time","時間通りに"],["see to it that 〜","必ず〜するように取り計らう"],["happen to do","たまたま〜する"],["far from 〜","〜から遠い"],["be ready for 〜","〜の用意ができている"],["make a reservation","予約する"],["help 〜 with …","〜の…を手伝う"],["get lost","道に迷う"],["have a baby","赤ちゃんができる"],["what to do","何を〜すべきか"],["the last 〜 to do","最も…しそうにない〜"],["instead of 〜","〜の代わりに"],["take 〜 for …","〜を…と間違える"],["as well","もまた"],["turn off 〜","〜を消す"],["come out","出る"],["next to 〜","〜の隣に"],["have fun","楽しむ"],["a piece of 〜","1個の〜"],["so that 〜 can do","〜が…できるように"],["on sale","売り出し中で"],["get better","上手になる"],["throw away 〜","〜を捨てる"],["do well","うまくいく"],["even if 〜","たとえ〜でも"],["one of the 〜 …","最も〜な…のうちの1つ"],["where to do","どこへで〜すべきか"],["search 〜 for …","…を求めて〜を探す"],["thanks to 〜","〜のおかげで"],["be different from 〜","〜と異なる"],["sound like","〜ようだ"],["on foot","徒歩で"],["except for 〜","〜を除いては"],["take off 〜","〜を脱ぐ"],["get ready for 〜","〜の準備をする"],["think about doing","〜しようかなと思う"],["for free","無料で"],["a number of 〜","たくさんの〜"],["ask for 〜","〜を求める"],["set up 〜","〜を設計する"],["come up with 〜","〜を思いつく"],["at least","少なくとも"],["a variety of 〜","さまざまな〜"],["look after 〜","〜の世話をする"],["along with 〜","〜と一緒に"],["go into 〜","〜の中に入る"],["take place","行われる"],["give up 〜","〜をあきらめる"],["a couple of 〜","2、3の〜"],["translate 〜 into …","〜を…に翻訳する"],["on earth","一体全体"],["be in the hospital","入院している"],["decide on 〜","〜に決める"],["by oneself","独力で"],["try on 〜","〜を試着する"],["show 〜 how to do","〜に…する方法を教える"],["on one's way to 〜","〜へ行く途中で"],["spend 〜 on …","…に〜を使う"],["than usual","いつもより"],["walk around 〜","〜を歩き回る"],["up to 〜","〜次第である"],["be similar to 〜","〜と似ている"],["fall asleep","寝入る"],["so far","今までのところ"],["〜 as well as …","…はもちろんのこと〜も"],["be sure to do","必ず〜する"],["graduate from 〜","〜を卒業する"],["be popular with 〜","〜に人気がある"],["in the end","結局"],["not 〜 but …","〜ではなく…"],["together with 〜","〜と一緒に"],["for the first time","初めて"],["feel like doing","〜したい気がする"],["apply for 〜","〜に応募する"],["due to 〜","〜が原因で"],["make out 〜","〜を理解する"],["by the time 〜","〜するときまでに"],["check in","チェックインする"],["look over 〜","〜をざっと調べる"],["keep up with 〜","〜に遅れないでついていく"],["on the average","平均して"],["come down","降りてくる"],["go over 〜","〜を見直す"],["run after 〜","〜を追いかける"],["turn down 〜","〜を断る"],["introduce 〜 to …","〜を…に紹介する"],["get on 〜","〜に乗る"],["add 〜 to …","〜を…に加える"],["complain about 〜","〜について不平を言う"],["have time for 〜","〜のための時間を持つ"],["hear from 〜","〜から便りをもらう"],["line up","列を作る"],["take over 〜","〜を引き継ぐ"],["as soon as 〜","〜するとすぐに"],["call back","電話をかけ直す"],["go to the doctor","医者に診てもらう"],["in a group","グループで"],["not only 〜 but also …","〜ばかりではなく…もまた"],["shake hands","握手をする"],["tell 〜 how to do","〜に…する方法を教える"],["see if 〜","〜かどうか確かめる"],["for instance","例えば"],["fill out 〜","〜に書き込む"],["would like 〜 to do","〜に…してもらいたい"],["grow up to be 〜","成長して〜になる"],["by mistake","間違って"],["take a break","休憩する"],["as 〜 as possible","できるだけ〜"],["make sure that 〜","〜であることを確実にする"],["〜 enough to do","…するのに十分〜"],["prefer 〜 to …","…より〜を好む"],["go ahead","先に行く"],["the same 〜 as …","…と同じ〜"],["for fun","遊びで"],["stop by 〜","〜に立ち寄る"],["cut down 〜","〜を切り倒す"],["at a time","一度に"],["before long","まもなく"],["by chance","偶然に"],["exchange 〜 for …","〜と…を交換する"],["in addition to 〜","〜に加えて"],["make a mistake","間違える"],["in a hurry","急いで"],["in time for 〜","〜に間に合って"],["〜, and so on","〜や…など"],["be responsible for 〜","〜に対して責任がある"],["by nature","生まれつき"],["on purpose","わざと"],["at the moment","ちょうど今"],["send out 〜","〜を発送する"],["put down 〜","〜を書き留める"],["look forward to doing","〜することを楽しみに待つ"],["be in trouble","困っている"],["all the year around","一年中"],["be about to do","まさに〜するところである"],["be typical of 〜","〜に典型的である"],["by the side of 〜","〜のそばに"],["come to life","意識を回復する"],["compare 〜 with …","〜と…を比べる"],["cut off 〜","〜を切り離す"],["do 〜 a favor","〜に親切な行為をする"],["do the laundry","洗濯する"],["drop by 〜","〜にひょいっと立ち寄る"],["focus on 〜","〜に注意を集中する"],["go out","外出する"],["lose sight of 〜","〜を見失う"],["put off 〜","〜を延期する"],["show off 〜","〜を見せびらかす"],["stay away from 〜","〜に近づかないでいる"],["as you know","知っての通り"],["be over","終わっている"],["make friends with 〜","〜と友達になる"],["be made from 〜","〜で作られている"],["run away","逃げる"],["a pair of 〜","1組の〜"],["once a week","週に1度"],["fall down","落ちる"],["in a minute","すぐに"],["on one's way home","家に帰る途中で"],["across from 〜","〜の向こう側に"],["after a while","しばらくして"],["be away","留守にする"],["get out of 〜","〜から出る"],["have a chance to do","〜する機会を待つ"],["run into 〜","〜と偶然出会う"],["sleep well","よく眠る"],["some other time","いつか別のときに"],["take 〜 out of …","…から〜を取り出す"],["suffer from 〜","〜に苦しむ"],["in particular","特に"],["be based on 〜","〜に基づいている"],["bring back 〜","〜を持ち帰る"],["no longer 〜","もはや〜でない"],["depend on 〜","〜に依存する"],["get rid of 〜","〜を取り除く"],["leave for 〜","〜に向けて出発する"],["turn on 〜","〜のスイッチを入れる"],["result in 〜","結局〜に終わる"],["be related to 〜","〜に関係がある"],["all the time","いつでも"],["for a while","しばらくの間"],["by the end of 〜","〜の終わりまでには"],["hold on","電話を切らないでおく"],["fill up 〜","〜を満たす"],["in other words","言い換えれば"],["in turn","順番に"],["point out 〜","〜を指摘する"],["after all","結局"],["for long","長い間"],["go wrong","うまくいかない"],["in line","整列して"],["in return for 〜","〜のお返しに"],["take a look at 〜","〜を見る"],["whether 〜 or not","〜であろうとなかろうと"],["be proud of 〜","〜を誇りに思う"],["be sold out","売り切れている"],["be full of 〜","〜でいっぱいである"],["get in 〜","〜に乗る"],["get together","集まる"],["by far","断然"],["for sure","確かに"],["let 〜 down","〜を失望させる"],["make up one's mind","決心する"],["take after 〜","〜に似ている"],["turn out to be","〜であることがわかる"],["with luck","運がよければ"],["be against 〜","〜に反対である"],["check out","チェックアウトする"],["just in case","万が一に備えて"],["in public","人前で"],["look through 〜","〜にざっと目を通す"],["now that 〜","今や〜なので"],["of one's own","自分自身の"],["plenty of 〜","たくさんの〜"],["take one's time","ゆっくりやる"],["be sick in bed","病気で寝ている"],["give 〜 a ride","〜を車に乗せる"],["how far 〜","どのくらい〜"],["come true","実現する"],["at the end of 〜","〜の最後に"],["it takes 〜 to do","〜するのに…かかる"],["make a speech","演説をする"],["something 〜 to do","何か…する〜なもの"],["show 〜 around …","〜に…を案内する"],["against one's will","意思に反して"],["appeal to 〜","〜に訴える"],["at the most","最大でも"],["at length","ついに"],["at the risk of 〜","〜の危険を冒して"],["be capable of doing","〜する能力がある"],["be free from 〜","〜から解放されている"],["be grateful for 〜","〜のことを感謝している"],["be independent of 〜","〜から独立している"],["be jealous of 〜","〜を妬んでいる"],["be out of order","故障している"],["be out of the question","あり得ない"],["be poor at 〜","〜が苦手である"],["be sick of 〜","〜にうんざりしている"],["be sure of 〜","〜を確信している"],["break up 〜","〜をばらばらにする"],["bring up 〜","〜を育てる"],["by heart","暗記して"],["care about 〜","〜を心配する"],["do without 〜","〜なしで済ます"],["feel at home","くつろぐ"],["feel sorry for 〜","〜のことですまないと思う"],["for a change","気分転換に"],["get away from 〜","〜から離れる"],["head for 〜","〜へ向かう"],["in a sense","ある意味では"],["in contrast","それとは対照的に"],["in shape","体調が良くて"],["keep an eye on 〜","〜から目を離さない"],["keep one's promise","約束を守る"],["look up to 〜","〜を尊敬する"],["lose control","自制を失う"],["lose one's balance","バランスを崩す"],["make oneself at home","くつろぐ"],["make sense","意味が通じる"],["none of one's business","〜の知ったことではない"],["do nothing but do","〜してばかりいる"],["on demand","要求があり次第"],["out of date","時代遅れの"],["participate in 〜","〜に参加する"],["pass by 〜","〜のそばを通る"],["reach out for 〜","〜を取ろうと手を伸ばす"],["separate 〜 from …","〜を…から分離する"],["speak up","はっきり言う"],["stand by 〜","〜を支援する"],["stand out","目立つ"],["succeed in 〜","〜に成功する"],["take a bite","一口食べる"],["The point is that 〜","重要な点は〜である"],["to the point","的を射た"],["with care","気をつけて"],["without fail","必ず"],["another 〜 minutes","もう〜分"],["as if 〜","まるで〜のように"],["be busy with 〜","〜で忙しい"],["be ready to do","〜する準備ができている"],["be tired from 〜","〜で疲れている"],["dress up","正装する"],["eat out","外食する"],["either 〜 or …","〜か…のどちらか"],["for a minute","ちょっとの間"],["go on a tour","旅行に行く"],["go out of business","破産する"],["have a sore throat","のどが痛む"],["make an appointment with 〜","〜の予約をする"],["make sense of 〜","〜の意味を理解する"],["no more than 〜","〜にすぎない"],["on one's own","自身の力で"],["over and over again","何度も"],["put away 〜","〜を片付ける"],["see 〜 off","〜を見送る"],["stay in bed","寝ている"],["take a seat","座る"],["try one's best","全力を尽くして"],["when to do","いつ〜すべきか"],["lead to 〜","〜に通じる"],["provide 〜 with …","〜に…を提供する"],["hand in 〜","〜を提出する"],["be aware of 〜","〜に気づいている"],["carry out 〜","〜を実行する"],["as a result of 〜","〜の結果として"],["as long as 〜","〜する限り"],["be involved in 〜","〜に関与する"],["break down","故障する"],["in conclusion","結論として"],["at the beginning of 〜","〜の初めに"],["on business","仕事で"],["all the way","はるばる"],["run out of 〜","〜がなくなる"],["be injured","けがをする"],["by accident","偶然に"],["come across 〜","〜に偶然出会う"],["in charge of 〜","〜を担当して"],["make an effort","努力する"],["pay attention to 〜","〜に注意する"],["rely on 〜","〜を頼る"],["be tired of 〜","〜に飽きる"],["change one's mind","気が変わる"],["a bunch of 〜","一束の〜"],["ahead of 〜","〜の前に"],["be expected to do","〜するように期待されている"],["be impressed with 〜","〜に感銘を受ける"],["be in danger","危険にさらされている"],["be said to be 〜","〜であると言われている"],["be satisfied with 〜","〜に満足している"],["be unable to do","〜することができない"],["catch up with 〜","〜に追いつく"],["from now on","今後ずっと"],["get along with 〜","〜とうまくやっていく"],["get over 〜","〜を克服する"],["go through 〜","〜を経験する"],["had better do","〜した方がよい"],["hope for 〜","〜を願う"],["in advance","あらかじめ"],["in reality","実際は"],["in spite of 〜","〜にもかかわらず"],["in the long run","長い目で見れば"],["lead 〜 to …","〜を…に導く"],["leave 〜 behind","〜を置いていく"],["look out","用心する"],["make a difference","違いをもたらす"],["make up for 〜","〜の埋め合わせをする"],["mean to do","〜するつもりである"],["on board","〜に乗って"],["play an important role in 〜","〜で重要な役割を果たす"],["stand for 〜","〜を意味する"],["start with 〜","〜で始まる"],["take 〜 back to …","〜を…に返品する"],["to one's surprise","驚いたことに"],["watch out for 〜","〜に用心する"],["stay up late","夜更かしをする"],["as usual","いつものように"],["cheer 〜 up","〜を元気づける"],["name 〜 after …","…にちなんで〜を名付ける"]];
+const SIZE = 100;
+const STORE_KEY = "eiken-jun2-deru-pass-tan-quiz-v1";
+const IDIOM_FROM = 1101; // No.1101 以降は英熟語
+
+/* ---------- utilities ---------- */
+const $ = (id) => document.getElementById(id);
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function show(id) {
+  for (const s of ["home", "quiz", "result"]) $(s).classList.toggle("hidden", s !== id);
+  window.scrollTo(0, 0);
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function loadScores() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+function saveScore(key, score, total) {
+  try {
+    const s = loadScores();
+    s[key] = { last: score, total, best: Math.max(score, (s[key] && s[key].best) || 0) };
+    localStorage.setItem(STORE_KEY, JSON.stringify(s));
+  } catch {}
+}
+
+/* ---------- distractor choice ----------
+   意味の形(動詞 / 形容詞 / 名詞など)が近いものを選択肢に混ぜ、消去法で解けないようにする */
+function kind(m, i) {
+  const g = i + 1 >= IDIOM_FROM ? "i" : "w"; // 英熟語は英熟語の意味どうしで選択肢を作る
+  if (/^[(（]?[をにとO]/.test(m) || /[うくぐすつぬぶむる]$/.test(m) || /する$/.test(m)) return g + "v";
+  if (/[のない]$/.test(m)) return g + "a";
+  return g + "n";
+}
+const byKind = {};
+WORDS.forEach((w, i) => (byKind[kind(w[1], i)] = byKind[kind(w[1], i)] || []).push(i));
+
+function makeChoices(idx) {
+  const correct = WORDS[idx][1];
+  const clash = (m) => m === correct || (m.length > 2 && correct.length > 2 && (m.includes(correct) || correct.includes(m)));
+  const picked = [];
+  const group = idx + 1 >= IDIOM_FROM ? (i) => i + 1 >= IDIOM_FROM : (i) => i + 1 < IDIOM_FROM;
+  const pool = shuffle(byKind[kind(correct, idx)]).concat(shuffle(WORDS.map((_, i) => i).filter(group)), shuffle(WORDS.map((_, i) => i)));
+  for (const i of pool) {
+    const m = WORDS[i][1];
+    if (clash(m) || picked.includes(m)) continue;
+    picked.push(m);
+    if (picked.length === 3) break;
+  }
+  return shuffle([correct, ...picked]);
+}
+
+/* ---------- state ---------- */
+let session = null; // { key, label, items:[{idx, choices, answer}], pos, review }
+
+/* ---------- home ---------- */
+function renderHome() {
+  const grid = $("rangeGrid");
+  grid.replaceChildren();
+  const scores = loadScores();
+  const n = Math.ceil(WORDS.length / SIZE);
+  for (let k = 0; k < n; k++) {
+    const from = k * SIZE + 1, to = Math.min((k + 1) * SIZE, WORDS.length);
+    const key = from + "-" + to;
+    const b = el("button", "range-btn");
+    b.append(el("span", "r", from + " – " + to + (from >= IDIOM_FROM ? "　英熟語" : "")));
+    const sc = scores[key];
+    b.append(sc ? el("span", "s done", "前回 " + sc.last + "/" + sc.total + "　最高 " + sc.best) : el("span", "s", "未挑戦"));
+    b.addEventListener("click", () => startRange(from, to));
+    grid.append(b);
+  }
+  show("home");
+}
+
+/* ---------- quiz ---------- */
+function startRange(from, to) {
+  const indices = [];
+  for (let i = from - 1; i < to; i++) indices.push(i);
+  begin({ key: from + "-" + to, label: "No." + from + " – " + to, from, to, review: false }, indices);
+}
+function begin(meta, indices) {
+  session = Object.assign({}, meta, {
+    items: shuffle(indices).map((idx) => ({ idx, choices: makeChoices(idx), answer: null })),
+    pos: 0,
+  });
+  show("quiz");
+  renderQuestion();
+}
+let lock = false;
+function renderQuestion() {
+  const s = session, it = s.items[s.pos], total = s.items.length;
+  lock = false;
+  $("counter").replaceChildren(document.createTextNode((s.pos + 1) + " / " + total), el("small", null, s.review ? "復習" : s.label));
+  $("bar").style.width = (s.pos / total * 100) + "%";
+  $("qWord").textContent = WORDS[it.idx][0];
+  const box = $("options");
+  box.replaceChildren();
+  it.choices.forEach((c, i) => {
+    const b = el("button", "option" + (it.answer === c ? " selected" : ""));
+    b.type = "button";
+    b.append(el("span", "num", String(i + 1)), el("span", "txt", c));
+    b.addEventListener("click", () => choose(c));
+    box.append(b);
+  });
+  const last = s.pos === total - 1;
+  $("prevBtn").disabled = s.pos === 0;
+  $("finishBtn").classList.toggle("hidden", !(last && it.answer !== null));
+  $("hint").classList.toggle("hidden", last && it.answer !== null);
+}
+function choose(c) {
+  if (lock) return;
+  const s = session, it = s.items[s.pos];
+  it.answer = c;
+  lock = true;
+  [...$("options").children].forEach((b, i) => b.classList.toggle("selected", it.choices[i] === c));
+  if (s.pos === s.items.length - 1) {
+    $("finishBtn").classList.remove("hidden");
+    $("hint").classList.add("hidden");
+    lock = false;
+    return;
+  }
+  setTimeout(() => { if (session === s && s.pos < s.items.length - 1) { s.pos++; renderQuestion(); } }, 220);
+}
+$("prevBtn").addEventListener("click", () => {
+  if (session && session.pos > 0 && !lock) { session.pos--; renderQuestion(); }
+});
+$("finishBtn").addEventListener("click", finish);
+$("quitBtn").addEventListener("click", () => {
+  if (confirm("クイズを中断して範囲選択にもどりますか？\n(ここまでの回答は保存されません)")) renderHome();
+});
+document.addEventListener("keydown", (e) => {
+  if ($("quiz").classList.contains("hidden") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4) choose(session.items[session.pos].choices[n - 1]);
+  else if (e.key === "Enter" && !$("finishBtn").classList.contains("hidden")) finish();
+});
+
+/* ---------- result ---------- */
+let resultFilter = "all";
+function finish() {
+  const s = session, total = s.items.length;
+  const score = s.items.filter((it) => it.answer === WORDS[it.idx][1]).length;
+  const wrong = total - score;
+  if (!s.review) saveScore(s.key, score, total);
+
+  $("resTitle").textContent = s.review ? "復習の結果" : "結果";
+  $("resRange").textContent = s.review ? "間違えた問題 " + total + "問" : s.label;
+  $("resScore").textContent = score;
+  $("resOf").textContent = "/ " + total;
+  $("ring").style.setProperty("--p", Math.round(score / total * 100));
+  const pct = score / total;
+  $("resMsg").textContent = pct === 1 ? "全問正解です！" : pct >= .9 ? "素晴らしい出来です" : pct >= .7 ? "よくできています" : pct >= .5 ? "あと一歩です" : "復習して再挑戦しましょう";
+  $("resSub").textContent = "正解率 " + Math.round(pct * 100) + "%　／　不正解 " + wrong + "問";
+
+  const rw = $("retryWrongBtn");
+  rw.classList.toggle("hidden", wrong === 0);
+  rw.textContent = "間違えた " + wrong + "問だけ復習する";
+  rw.onclick = () => begin({ key: s.key, label: s.label, from: s.from, to: s.to, review: true },
+    s.items.filter((it) => it.answer !== WORDS[it.idx][1]).map((it) => it.idx));
+  $("retryAllBtn").onclick = () => startRange(s.from, s.to);
+
+  // 結果一覧は No. 順
+  s.sorted = s.items.slice().sort((a, b) => a.idx - b.idx);
+  setFilter("all");
+  show("result");
+}
+function setFilter(f) {
+  resultFilter = f;
+  $("tabAll").setAttribute("aria-selected", f === "all");
+  $("tabNg").setAttribute("aria-selected", f === "ng");
+  const list = $("reviewList");
+  list.replaceChildren();
+  const rows = session.sorted.filter((it) => f === "all" || it.answer !== WORDS[it.idx][1]);
+  if (!rows.length) { list.append(el("li", "empty", "不正解の問題はありません 🎉")); return; }
+  for (const it of rows) {
+    const [word, meaning] = WORDS[it.idx];
+    const ok = it.answer === meaning;
+    const li = el("li", "review-item " + (ok ? "ok" : "ng"));
+    li.append(el("span", "mark", ok ? "○" : "×"));
+    const w = el("div", "w", word);
+    w.append(el("small", null, "No." + (it.idx + 1)));
+    li.append(w, el("div", "a", meaning));
+    if (!ok) li.append(el("div", "you", "あなたの回答: " + it.answer));
+    list.append(li);
+  }
+}
+$("tabAll").addEventListener("click", () => setFilter("all"));
+$("tabNg").addEventListener("click", () => setFilter("ng"));
+$("homeBtn").addEventListener("click", renderHome);
+
+renderHome();
+</script>
+</body>
+</html>
